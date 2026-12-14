@@ -90,7 +90,7 @@ async function openStory(entry, scroll = true) {
     button.setAttribute('aria-current', active ? 'true' : 'false');
   });
   try {
-    const response = await fetch(entry.data + '?v=shelf4', {cache: 'no-cache'});
+    const response = await fetch(entry.data + '?v=shelf5', {cache: 'no-cache'});
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
     if (selected !== entry.id) return;
@@ -122,7 +122,12 @@ async function openStory(entry, scroll = true) {
         url.searchParams.set('story', entry.id);
         url.searchParams.set('part', String(index + 1));
         history.replaceState(null, '', url);
-        $('#reader-toolbar').scrollIntoView({block:'start'});
+        const header = document.querySelector('.site-header');
+        content.style.setProperty('--site-header-height', header.getBoundingClientRect().height + 'px');
+        requestAnimationFrame(() => {
+          content.focus({preventScroll:true});
+          content.scrollIntoView({block:'start', behavior:'instant'});
+        });
       }
     }
     picker.onchange = () => showPart(Number(picker.value), true);
@@ -173,7 +178,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 async function init() {
   try {
-    const response = await fetch('data/library.json?v=shelf4', {cache: 'no-cache'});
+    const response = await fetch('data/library.json?v=shelf5', {cache: 'no-cache'});
     if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
     catalog = (await response.json()).stories;
     renderCatalog();
