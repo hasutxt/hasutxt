@@ -82,6 +82,27 @@ function createPage(page) {
   return section;
 }
 
+function showBonusComics(entry, atEnd) {
+  const pages = atEnd ? entry.bonusComics || [] : [];
+  $('#bonus-comics').hidden = pages.length === 0;
+  $('#bonus-pages').replaceChildren(...pages.map(({src, width, height}, i) => {
+    const image = document.createElement('img');
+    image.alt = entry.title + ' 오마케 만화' + (pages.length > 1 ? ' ' + (i + 1) : '');
+    image.width = width;
+    image.height = height;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.src = src;
+    const link = document.createElement('a');
+    link.href = src;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('aria-label', image.alt + ' 원본 크기로 보기 (새 탭)');
+    link.append(image);
+    return link;
+  }));
+}
+
 async function openStory(entry, scroll = true) {
   selected = entry.id;
   list.querySelectorAll('button').forEach(button => {
@@ -120,6 +141,7 @@ async function openStory(entry, scroll = true) {
       index = next;
       picker.value = String(index);
       if (!continuousPages) content.replaceChildren(createPage(sections[index]));
+      showBonusComics(entry, continuousPages || index === sections.length - 1);
       $('#part-navigation').hidden = continuousPages || !multiple;
       $('#previous-part').disabled = index === 0;
       $('#next-part').disabled = index === sections.length - 1;
@@ -188,7 +210,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 async function init() {
   try {
-    const response = await fetch('data/library.json?v=shelf6', {cache: 'no-cache'});
+    const response = await fetch('data/library.json?v=omake1', {cache: 'no-cache'});
     if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
     catalog = (await response.json()).stories;
     renderCatalog();
