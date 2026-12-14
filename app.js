@@ -32,7 +32,7 @@ function createPage(page) {
   const heading = document.createElement('div');
   heading.className = 'page-heading';
   const pageNumber = document.createElement('span');
-  pageNumber.textContent = `PAGE ${String(page.number).padStart(2, '0')}`;
+  pageNumber.textContent = page.label || `PAGE ${String(page.number).padStart(2, '0')}`;
   heading.append(pageNumber);
   section.append(heading);
 
@@ -83,21 +83,27 @@ async function openStory(entry, scroll = true) {
     const response = await fetch(entry.data);
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
+    if (selected !== entry.id) return;
+    const sections = story.sections || story.pages;
+    const isSeries = !!story.sections;
+    const jumpLabel = document.querySelector('label[for="page-jump"]');
+    jumpLabel.textContent = isSeries ? '편 이동' : '쪽 이동';
+    jump.setAttribute('aria-label', isSeries ? '읽을 편으로 이동' : '읽을 쪽으로 이동');
     $('#intro-title').textContent = story.title;
     $('#story-title').textContent = story.title;
-    $('#story-subtitle').textContent = `${entry.pages} · ${entry.status}`;
+    $('#story-subtitle').hidden = true;
     $('#story-counter').textContent = `${String(catalog.indexOf(entry) + 1).padStart(2, '0')} / ${String(catalog.length).padStart(2, '0')}`;
-    $('#page-total').textContent = `/ ${story.pageCount}쪽`;
-    content.replaceChildren(...story.pages.map(page => createPage(page)));
-    jump.replaceChildren(...story.pages.map(page => {
+    $('#page-total').hidden = true;
+    content.replaceChildren(...sections.map(page => createPage(page)));
+    jump.replaceChildren(...sections.map(page => {
       const option = document.createElement('option');
       option.value = `page-${page.number}`;
-      option.textContent = `${page.number}쪽`;
+      option.textContent = page.label || `${page.number}쪽`;
       return option;
     }));
     setMode(readingMode);
     const hashPage = Number(location.hash.replace('#page-', ''));
-    if (story.pages.some(page => page.number === hashPage)) {
+    if (sections.some(page => page.number === hashPage)) {
       jump.value = `page-${hashPage}`;
       requestAnimationFrame(() => document.getElementById(`page-${hashPage}`).scrollIntoView());
     } else if (scroll) {
@@ -124,9 +130,7 @@ function renderCatalog() {
     const info = document.createElement('span');
     const title = document.createElement('strong');
     title.textContent = entry.title;
-    const details = document.createElement('small');
-    details.textContent = `${entry.pages} · ${entry.status}`;
-    info.append(title, details);
+    info.append(title);
     button.append(number, info);
     button.addEventListener('click', () => openStory(entry));
     return button;
