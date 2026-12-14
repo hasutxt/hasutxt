@@ -94,12 +94,12 @@ async function openStory(entry, scroll = true) {
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
     if (selected !== entry.id) return;
-    const isPaged = entry.id === 'album-tree';
-    const sections = story.sections || (isPaged
+    const continuousPages = entry.id === 'album-tree';
+    const sections = story.sections || (continuousPages
       ? story.pages.map(page => ({...page, label: page.number + '쪽'}))
       : [{number: 1, originalParagraphs: story.pages.flatMap(page => page.originalParagraphs), paragraphs: story.pages.flatMap(page => page.paragraphs)}]);
-    const unit = isPaged ? '쪽' : '장';
-    $('#part-unit').textContent = unit + ' 선택';
+    const unit = continuousPages ? '쪽' : '장';
+    $('#part-unit').textContent = continuousPages ? '쪽으로 이동' : '장 선택';
     $('#previous-part').textContent = '← 이전 ' + unit;
     $('#next-part').textContent = '다음 ' + unit + ' →';
     $('#part-navigation').setAttribute('aria-label', unit + ' 이동');
@@ -111,26 +111,32 @@ async function openStory(entry, scroll = true) {
     const picker = $('#part-select');
     const multiple = sections.length > 1;
     $('#part-picker').hidden = !multiple;
-    const requested = Number(new URLSearchParams(location.search).get(isPaged ? 'page' : 'part'));
-    let index = isPaged ? Math.max(0, sections.findIndex(s => s.number === requested)) : multiple && Number.isInteger(requested) && requested >= 1 && requested <= sections.length ? requested - 1 : 0;
+    const requested = Number(new URLSearchParams(location.search).get(continuousPages ? 'page' : 'part'));
+    let index = continuousPages ? Math.max(0, sections.findIndex(s => s.number === requested)) : multiple && Number.isInteger(requested) && requested >= 1 && requested <= sections.length ? requested - 1 : 0;
     picker.replaceChildren(...sections.map((s, i) => new Option(s.label || story.title, String(i))));
+    const pageBlocks = continuousPages ? sections.map(createPage) : [];
+    if (continuousPages) content.replaceChildren(...pageBlocks);
     function showPart(next, navigate = false) {
       index = next;
       picker.value = String(index);
-      content.replaceChildren(createPage(sections[index]));
-      $('#part-navigation').hidden = !multiple;
+      if (!continuousPages) content.replaceChildren(createPage(sections[index]));
+      $('#part-navigation').hidden = continuousPages || !multiple;
       $('#previous-part').disabled = index === 0;
       $('#next-part').disabled = index === sections.length - 1;
       if (navigate) {
         const url = new URL(location.href);
         url.searchParams.set('story', entry.id);
-        url.searchParams.set(isPaged ? 'page' : 'part', String(isPaged ? sections[index].number : index + 1));
+        url.searchParams.set(continuousPages ? 'page' : 'part', String(continuousPages ? sections[index].number : index + 1));
         history.replaceState(null, '', url);
+      }
+      if (navigate || (continuousPages && sections[index].number === requested)) {
+        const target = continuousPages ? pageBlocks[index] : content;
         const header = document.querySelector('.site-header');
         content.style.setProperty('--site-header-height', header.getBoundingClientRect().height + 'px');
         requestAnimationFrame(() => {
-          content.focus({preventScroll:true});
-          content.scrollIntoView({block:'start', behavior:'instant'});
+          if (continuousPages) target.tabIndex = -1;
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:'start', behavior:'instant'});
         });
       }
     }
