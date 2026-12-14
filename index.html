@@ -4,13 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffc0cb" />
-    <meta name="description" content="일본어 원문과 한국어 번역을 쪽별로 읽고 비교하는 소설 서가" />
+    <meta name="description" content="일본어 원문과 한국어 번역을 읽고 비교하는 소설 서가" />
     <title>하스노소라 소설 서가</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="app.js" defer></script>
+    <script src="app.js?v=reader2" defer></script>
+    <style>#part-picker:not([hidden]),#part-navigation:not([hidden]){display:flex;align-items:center;gap:.6rem;color:#754454;font-size:.85rem}#part-navigation{justify-content:center;margin-top:1.5rem}#part-navigation button,#part-select{border:1px solid #dfa8bb;border-radius:.4rem;background:#fff6f8;color:#673749;padding:.5rem .8rem;font:inherit}#part-navigation button:disabled{opacity:.4}</style>
   </head>
   <body>
     <header class="site-header">
@@ -34,8 +35,8 @@
         <section class="intro" aria-labelledby="intro-title">
           <div class="intro-ornament" aria-hidden="true"><span>✳</span><span>✳</span><span>✳</span></div>
           <div class="intro-content">
-            <span class="eyebrow intro-eyebrow">THE STORY COLLECTION <span class="eyebrow-line"></span> 01</span>
-            <h1 id="intro-title">극장판 소설</h1>
+            <span class="eyebrow intro-eyebrow">THE STORY COLLECTION <span class="eyebrow-line"></span> <span id="collection-number"></span></span>
+            <h1 id="intro-title">하스노소라 소설 서가</h1>
           </div>
           <div class="intro-note"><span class="intro-note-line"></span><span>SCROLL TO READ</span><span class="intro-note-arrow">↓</span></div>
         </section>
@@ -53,9 +54,10 @@
               <button type="button" data-mode="translation" aria-pressed="false">번역문</button>
               <button type="button" data-mode="parallel" aria-pressed="true">나란히 비교</button>
             </fieldset>
-            <div class="toolbar-right"><label for="page-jump">쪽 이동</label><select id="page-jump" aria-label="읽을 쪽으로 이동"></select><span id="page-total" class="page-total"></span></div>
+            <label id="part-picker" hidden>회차 선택 <select id="part-select"></select></label>
           </div>
           <div id="story-content" class="story-content" aria-live="polite"></div>
+          <nav id="part-navigation" aria-label="회차 이동" hidden><button type="button" id="previous-part">← 이전 회차</button><button type="button" id="next-part">다음 회차 →</button></nav>
           <div class="reader-end"><span>✳</span><p>여기까지 읽으셨습니다.</p><button id="back-to-top" type="button">처음으로 ↑</button></div>
         </section>
         <footer class="site-footer"><span>蓮ノ空 · NOVEL ARCHIVE</span><span>이야기는 계속됩니다.</span></footer>

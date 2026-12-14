@@ -2,7 +2,7 @@
   "stories": [
     {
       "id": "album-tree",
-      "title": "극장판 소설",
+      "title": "극장판 특전 소설",
       "subtitle": "하스노소라 · 앨범 트리 이야기",
       "data": "data/album-tree.json"
     },

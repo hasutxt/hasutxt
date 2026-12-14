@@ -1,7 +1,7 @@
 const $ = (selector) => document.querySelector(selector);
 const list = $('#story-list');
 const content = $('#story-content');
-const jump = $('#page-jump');
+
 const sidebar = $('#sidebar');
 let catalog = [];
 let selected = null;
@@ -29,12 +29,12 @@ function createPage(page) {
   section.id = `page-${page.number}`;
   section.dataset.page = String(page.number);
 
-  const heading = document.createElement('div');
-  heading.className = 'page-heading';
-  const pageNumber = document.createElement('span');
-  pageNumber.textContent = page.label || `PAGE ${String(page.number).padStart(2, '0')}`;
-  heading.append(pageNumber);
-  section.append(heading);
+  if (page.label) {
+    const heading = document.createElement('h3');
+    heading.className = 'page-heading';
+    heading.textContent = page.label;
+    section.append(heading);
+  }
 
   const grid = document.createElement('div');
   grid.className = 'page-grid';
@@ -80,33 +80,47 @@ async function openStory(entry, scroll = true) {
     button.setAttribute('aria-current', active ? 'true' : 'false');
   });
   try {
-    const response = await fetch(entry.data);
+    const response = await fetch(entry.data + '?v=reader2', {cache: 'no-cache'});
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
     if (selected !== entry.id) return;
-    const sections = story.sections || story.pages;
-    const isSeries = !!story.sections;
-    const jumpLabel = document.querySelector('label[for="page-jump"]');
-    jumpLabel.textContent = isSeries ? '편 이동' : '쪽 이동';
-    jump.setAttribute('aria-label', isSeries ? '읽을 편으로 이동' : '읽을 쪽으로 이동');
+    const sections = story.sections || [{
+      number: 1,
+      originalParagraphs: story.pages.flatMap(page => page.originalParagraphs),
+      paragraphs: story.pages.flatMap(page => page.paragraphs)
+    }];
     $('#intro-title').textContent = story.title;
     $('#story-title').textContent = story.title;
     $('#story-subtitle').hidden = true;
+    $('#collection-number').textContent = String(catalog.indexOf(entry) + 1).padStart(2, '0');
     $('#story-counter').textContent = `${String(catalog.indexOf(entry) + 1).padStart(2, '0')} / ${String(catalog.length).padStart(2, '0')}`;
-    $('#page-total').hidden = true;
-    content.replaceChildren(...sections.map(page => createPage(page)));
-    jump.replaceChildren(...sections.map(page => {
-      const option = document.createElement('option');
-      option.value = `page-${page.number}`;
-      option.textContent = page.label || `${page.number}쪽`;
-      return option;
-    }));
+    const picker = $('#part-select');
+    const multiple = sections.length > 1;
+    $('#part-picker').hidden = !multiple;
+    const requested = Number(new URLSearchParams(location.search).get('part'));
+    let index = multiple && Number.isInteger(requested) && requested >= 1 && requested <= sections.length ? requested - 1 : 0;
+    picker.replaceChildren(...sections.map((s, i) => new Option(s.label || story.title, String(i))));
+    function showPart(next, navigate = false) {
+      index = next;
+      picker.value = String(index);
+      content.replaceChildren(createPage(sections[index]));
+      $('#part-navigation').hidden = !multiple;
+      $('#previous-part').disabled = index === 0;
+      $('#next-part').disabled = index === sections.length - 1;
+      if (navigate) {
+        const url = new URL(location.href);
+        url.searchParams.set('story', entry.id);
+        url.searchParams.set('part', String(index + 1));
+        history.replaceState(null, '', url);
+        $('#reader-toolbar').scrollIntoView({block:'start'});
+      }
+    }
+    picker.onchange = () => showPart(Number(picker.value), true);
+    $('#previous-part').onclick = () => showPart(index - 1, true);
+    $('#next-part').onclick = () => showPart(index + 1, true);
+    showPart(index);
     setMode(readingMode);
-    const hashPage = Number(location.hash.replace('#page-', ''));
-    if (sections.some(page => page.number === hashPage)) {
-      jump.value = `page-${hashPage}`;
-      requestAnimationFrame(() => document.getElementById(`page-${hashPage}`).scrollIntoView());
-    } else if (scroll) {
+    if (scroll) {
       $('#reader-toolbar').scrollIntoView({behavior: 'smooth', block: 'start'});
     }
   } catch (error) {
@@ -132,16 +146,19 @@ function renderCatalog() {
     title.textContent = entry.title;
     info.append(title);
     button.append(number, info);
-    button.addEventListener('click', () => openStory(entry));
+    button.addEventListener('click', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('story', entry.id);
+      url.searchParams.delete('part');
+      url.hash = '';
+      history.replaceState(null, '', url);
+      openStory(entry);
+    });
     return button;
   }));
 }
 
 document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
-jump.addEventListener('change', () => {
-  const page = document.getElementById(jump.value);
-  if (page) { history.replaceState(null, '', `#${jump.value}`); page.scrollIntoView({behavior: 'smooth'}); }
-});
 $('#back-to-top').addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
 $('#mobile-library').addEventListener('click', () => {
   const open = sidebar.classList.toggle('open');
@@ -153,11 +170,11 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 async function init() {
   try {
-    const response = await fetch('data/library.json');
+    const response = await fetch('data/library.json?v=reader2', {cache: 'no-cache'});
     if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
     catalog = (await response.json()).stories;
     renderCatalog();
-    if (catalog.length) await openStory(catalog[0], false);
+    if (catalog.length) await openStory(catalog.find(entry => entry.id === new URLSearchParams(location.search).get("story")) || catalog[0], false);
   } catch (error) {
     const message = document.createElement('p');
     message.className = 'error-card';
