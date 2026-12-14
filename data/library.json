@@ -7,6 +7,13 @@
       "data": "data/album-tree.json",
       "pages": "2–31쪽",
       "status": "번역 검수본"
+    },
+    {
+      "id": "101-yume-zenpen-1",
+      "title": "하스노소라 여학원 스쿨 아이돌 클럽 101기 활동기록　叶えた夢のそのムコウに　前編（1/3）",
+      "data": "data/101-yume-zenpen-1.json",
+      "pages": "1–5쪽",
+      "status": "번역본"
     }
   ]
 }
