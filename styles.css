@@ -13,7 +13,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline-color:#bb6383}
 .brand-symbol,.brand-copy strong{color:var(--forest)}
 .brand-copy small,.header-right{color:#946e7b}
 .header-rule{background:#cd8ca3}
-.sidebar{background:#fff0f4;border-right-color:#f0d5df}
+.sidebar{--sidebar-paper:#fff0f4;background:var(--sidebar-paper);border-right-color:#f0d5df}
 .eyebrow,.story-num,.side-flower,.mini-mark{color:#a95f79}
 .sidebar-hint,.story-link small,.sidebar-foot p{color:#916e7c}
 .story-link:hover{background:#ffe3eb}
@@ -63,3 +63,5 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline-color:#bb6383}
   .mode-parallel .original-column{padding-right:8px}
   .mode-parallel .column-caption{font-size:8px}
 }
+
+.sidebar-foot p strong{color:var(--sidebar-paper)}
