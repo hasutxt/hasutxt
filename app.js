@@ -90,7 +90,7 @@ async function openStory(entry, scroll = true) {
     button.setAttribute('aria-current', active ? 'true' : 'false');
   });
   try {
-    const response = await fetch(entry.data + '?v=reader3', {cache: 'no-cache'});
+    const response = await fetch(entry.data + '?v=shelf4', {cache: 'no-cache'});
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
     if (selected !== entry.id) return;
@@ -156,14 +156,7 @@ function renderCatalog() {
     showTitle(title, entry);
     info.append(title);
     button.append(number, info);
-    button.addEventListener('click', () => {
-      const url = new URL(location.href);
-      url.searchParams.set('story', entry.id);
-      url.searchParams.delete('part');
-      url.hash = '';
-      history.replaceState(null, '', url);
-      openStory(entry);
-    });
+    button.addEventListener('click', () => { location.assign('?story=' + encodeURIComponent(entry.id)); });
     return button;
   }));
 }
@@ -180,16 +173,32 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 async function init() {
   try {
-    const response = await fetch('data/library.json?v=reader3', {cache: 'no-cache'});
+    const response = await fetch('data/library.json?v=shelf4', {cache: 'no-cache'});
     if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
     catalog = (await response.json()).stories;
     renderCatalog();
-    if (catalog.length) await openStory(catalog.find(entry => entry.id === new URLSearchParams(location.search).get("story")) || catalog[0], false);
+    const cards = catalog.map((entry,i) => {
+      const link = document.createElement('a');
+      link.href = '?story=' + encodeURIComponent(entry.id);
+      const num = document.createElement('small');
+      num.textContent = String(i+1).padStart(2,'0');
+      const title = document.createElement('strong');
+      showTitle(title, entry);
+      link.append(num,title);
+      return link;
+    });
+    $('#home-stories').replaceChildren(...cards);
+    const entry = catalog.find(e => e.id === new URLSearchParams(location.search).get('story'));
+    if (entry) {
+      $('#shelf-home').hidden = true;
+      $('#story-view').hidden = false;
+      await openStory(entry, false);
+    }
   } catch (error) {
     const message = document.createElement('p');
     message.className = 'error-card';
     message.textContent = `소설 목록을 표시하지 못했습니다: ${error.message}`;
-    content.replaceChildren(message);
+    $('#home-stories').replaceChildren(message);
   }
 }
 init();
