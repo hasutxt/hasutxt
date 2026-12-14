@@ -90,15 +90,19 @@ async function openStory(entry, scroll = true) {
     button.setAttribute('aria-current', active ? 'true' : 'false');
   });
   try {
-    const response = await fetch(entry.data + '?v=shelf5', {cache: 'no-cache'});
+    const response = await fetch(entry.data + '?v=shelf6', {cache: 'no-cache'});
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
     if (selected !== entry.id) return;
-    const sections = story.sections || [{
-      number: 1,
-      originalParagraphs: story.pages.flatMap(page => page.originalParagraphs),
-      paragraphs: story.pages.flatMap(page => page.paragraphs)
-    }];
+    const isPaged = entry.id === 'album-tree';
+    const sections = story.sections || (isPaged
+      ? story.pages.map(page => ({...page, label: page.number + '쪽'}))
+      : [{number: 1, originalParagraphs: story.pages.flatMap(page => page.originalParagraphs), paragraphs: story.pages.flatMap(page => page.paragraphs)}]);
+    const unit = isPaged ? '쪽' : '장';
+    $('#part-unit').textContent = unit + ' 선택';
+    $('#previous-part').textContent = '← 이전 ' + unit;
+    $('#next-part').textContent = '다음 ' + unit + ' →';
+    $('#part-navigation').setAttribute('aria-label', unit + ' 이동');
     showTitle($('#intro-title'), entry);
     showTitle($('#story-title'), entry);
     $('#story-subtitle').hidden = true;
@@ -107,8 +111,8 @@ async function openStory(entry, scroll = true) {
     const picker = $('#part-select');
     const multiple = sections.length > 1;
     $('#part-picker').hidden = !multiple;
-    const requested = Number(new URLSearchParams(location.search).get('part'));
-    let index = multiple && Number.isInteger(requested) && requested >= 1 && requested <= sections.length ? requested - 1 : 0;
+    const requested = Number(new URLSearchParams(location.search).get(isPaged ? 'page' : 'part'));
+    let index = isPaged ? Math.max(0, sections.findIndex(s => s.number === requested)) : multiple && Number.isInteger(requested) && requested >= 1 && requested <= sections.length ? requested - 1 : 0;
     picker.replaceChildren(...sections.map((s, i) => new Option(s.label || story.title, String(i))));
     function showPart(next, navigate = false) {
       index = next;
@@ -120,7 +124,7 @@ async function openStory(entry, scroll = true) {
       if (navigate) {
         const url = new URL(location.href);
         url.searchParams.set('story', entry.id);
-        url.searchParams.set('part', String(index + 1));
+        url.searchParams.set(isPaged ? 'page' : 'part', String(isPaged ? sections[index].number : index + 1));
         history.replaceState(null, '', url);
         const header = document.querySelector('.site-header');
         content.style.setProperty('--site-header-height', header.getBoundingClientRect().height + 'px');
@@ -178,7 +182,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 async function init() {
   try {
-    const response = await fetch('data/library.json?v=shelf5', {cache: 'no-cache'});
+    const response = await fetch('data/library.json?v=shelf6', {cache: 'no-cache'});
     if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
     catalog = (await response.json()).stories;
     renderCatalog();

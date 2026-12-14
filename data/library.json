@@ -14,6 +14,31 @@
         "하스노소라 여학원 스쿨 아이돌 클럽 101기 활동기록",
         "叶えた夢のそのムコウに"
       ]
+    },
+    {
+      "id": "starsness",
+      "title": "Starsness",
+      "data": "data/starsness.json"
+    },
+    {
+      "id": "hoshi-ice",
+      "title": "얼음꽃이 맞닿을 때",
+      "data": "data/hoshi-ice.json"
+    },
+    {
+      "id": "doshaburi",
+      "title": "どしゃぶり、腹ペコ、エトセトラ",
+      "data": "data/doshaburi.json"
+    },
+    {
+      "id": "shiawase-no-tabi",
+      "title": "행복의 여행",
+      "data": "data/shiawase-no-tabi.json"
+    },
+    {
+      "id": "hana-wo-matoite",
+      "title": "꽃을 두르고, 꽃을 찾아",
+      "data": "data/hana-wo-matoite.json"
     }
   ]
 }
