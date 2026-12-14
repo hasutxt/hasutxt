@@ -68,9 +68,11 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline-color:#bb6383}
 
 /* Let the book list scroll between the sidebar heading and footer. */
 .sidebar > :not(.story-list){flex:none}
+.story-list::-webkit-scrollbar{display:none}
 .story-list{
   min-height:0;
   overflow-y:auto;
+  scrollbar-width:none;
   overscroll-behavior-y:contain;
   align-content:start;
   grid-auto-rows:max-content;
