@@ -39,6 +39,11 @@
       "id": "hana-wo-matoite",
       "title": "꽃을 두르고, 꽃을 찾아",
       "data": "data/hana-wo-matoite.json"
+    },
+    {
+      "id": "detective-megumi",
+      "title": "명탐정☆후지시마 메구미 ~「전통 악곡집에 갑자기 모르는 곡이 늘어난 사건」을 쫓아라~",
+      "data": "data/detective-megumi.json"
     }
   ]
 }
