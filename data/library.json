@@ -9,7 +9,11 @@
     {
       "id": "101-yume-zenpen-1",
       "title": "하스노소라 여학원 스쿨 아이돌 클럽 101기 활동기록　叶えた夢のそのムコウに",
-      "data": "data/101-yume-zenpen-1.json"
+      "data": "data/101-yume-zenpen-1.json",
+      "titleLines": [
+        "하스노소라 여학원 스쿨 아이돌 클럽 101기 활동기록",
+        "叶えた夢のそのムコウに"
+      ]
     }
   ]
 }

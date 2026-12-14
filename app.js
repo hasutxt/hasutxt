@@ -8,6 +8,16 @@ let selected = null;
 let readingMode = ['original', 'translation', 'parallel'].includes(localStorage.getItem('readingMode'))
   ? localStorage.getItem('readingMode') : 'parallel';
 
+function showTitle(el, entry) {
+  if (!entry.titleLines) { el.textContent = entry.title; return; }
+  el.replaceChildren(...entry.titleLines.map((text,i) => {
+    const line = document.createElement('span');
+    line.style.display = 'block';
+    line.lang = i ? 'ja' : 'ko';
+    line.textContent = text;
+    return line;
+  }));
+}
 function setMode(mode) {
   readingMode = mode;
   localStorage.setItem('readingMode', mode);
@@ -80,7 +90,7 @@ async function openStory(entry, scroll = true) {
     button.setAttribute('aria-current', active ? 'true' : 'false');
   });
   try {
-    const response = await fetch(entry.data + '?v=reader2', {cache: 'no-cache'});
+    const response = await fetch(entry.data + '?v=reader3', {cache: 'no-cache'});
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
     if (selected !== entry.id) return;
@@ -89,8 +99,8 @@ async function openStory(entry, scroll = true) {
       originalParagraphs: story.pages.flatMap(page => page.originalParagraphs),
       paragraphs: story.pages.flatMap(page => page.paragraphs)
     }];
-    $('#intro-title').textContent = story.title;
-    $('#story-title').textContent = story.title;
+    showTitle($('#intro-title'), entry);
+    showTitle($('#story-title'), entry);
     $('#story-subtitle').hidden = true;
     $('#collection-number').textContent = String(catalog.indexOf(entry) + 1).padStart(2, '0');
     $('#story-counter').textContent = `${String(catalog.indexOf(entry) + 1).padStart(2, '0')} / ${String(catalog.length).padStart(2, '0')}`;
@@ -143,7 +153,7 @@ function renderCatalog() {
     number.textContent = String(index + 1).padStart(2, '0');
     const info = document.createElement('span');
     const title = document.createElement('strong');
-    title.textContent = entry.title;
+    showTitle(title, entry);
     info.append(title);
     button.append(number, info);
     button.addEventListener('click', () => {
@@ -170,7 +180,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 async function init() {
   try {
-    const response = await fetch('data/library.json?v=reader2', {cache: 'no-cache'});
+    const response = await fetch('data/library.json?v=reader3', {cache: 'no-cache'});
     if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
     catalog = (await response.json()).stories;
     renderCatalog();
