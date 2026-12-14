@@ -65,3 +65,22 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline-color:#bb6383}
 }
 
 .sidebar-foot p strong{color:var(--sidebar-paper)}
+
+/* Let the book list scroll between the sidebar heading and footer. */
+.sidebar > :not(.story-list){flex:none}
+.story-list{
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  align-content:start;
+  grid-auto-rows:max-content;
+  padding:4px;
+}
+@media(min-width:751px){
+  .sidebar{height:calc(100vh - 82px);height:calc(100dvh - 82px)}
+}
+@media(max-height:500px){
+  .sidebar{padding-top:10px;padding-bottom:10px}
+  .sidebar-heading,.sidebar-hint{margin-bottom:6px}
+  .sidebar-foot{padding-top:6px}
+}
