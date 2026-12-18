@@ -98,6 +98,11 @@
           "height": 1669
         }
       ]
+    },
+    {
+      "id": "dollchestra-level-1",
+      "title": "DOLLCHESTRA 레벨 1",
+      "data": "data/dollchestra-level-1.json"
     }
   ]
 }
