@@ -107,8 +107,7 @@
     {
       "id": "hello-new-friends",
       "title": "Hello,new FRIENDS!!!!",
-      "data": "data/hello-new-friends.json",
-      "unit": "편"
+      "data": "data/hello-new-friends.json"
     }
   ]
 }

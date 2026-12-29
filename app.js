@@ -38,12 +38,17 @@ function closeLibrary() {
 function parallelGroups(ja, ko) {
   if (ja.length === ko.length) return ja.map((line,i) => [[line], [ko[i]]]);
   if (!ja.length || !ko.length) return [[ja, ko]];
+  const terms = [/吟子|긴코/, /小鈴|코스즈/, /徒町|카치마치/, /姫芽|히메/, /泉|이즈미/,
+    /セラス|세라스/, /さやか|사야카/, /綴理|츠즈리/, /花帆|카호/, /瑠璃乃|루리노/,
+    /梢|코즈에/, /慈(?!愛|母)|메구미/,
+    /写真|사진/, /部室|부실/, /練習|연습/, /衣装|의상/, /曲|곡/, /先輩|선배/,
+    /ライブ|라이브/, /卒業|졸업/, /スクールアイドル|스쿨 아이돌/, /学校|학교/];
   function features(lines) {
-    const sums = [[0,0,0,0,0]];
+    const sums = [Array(5 + terms.length).fill(0)];
     for (const line of lines) {
       const counts = [line.replace(/\s/g,'').length, +(line === '***'),
         (line.match(/[「“]/g)||[]).length, (line.match(/[？?]/g)||[]).length,
-        (line.match(/[！!]/g)||[]).length];
+        (line.match(/[！!]/g)||[]).length, ...terms.map(term => +term.test(line))];
       sums.push(counts.map((n,k) => sums.at(-1)[k] + n));
     }
     return sums;
@@ -67,8 +72,10 @@ function parallelGroups(ja, ko) {
           let cost = costs[from] + (left-right)**2/(left+right+10)
             + (mismatch ? 4 : 0) + 2.5*(i-x+j-y-2);
           if (cost >= costs[at]) continue;
-          for (let k=1; k<5; k++) {
-            cost += Math.abs(a[i][k]-a[x][k]-b[j][k]+b[y][k]) * (k===1 ? 100 : k===2 ? 7 : 2);
+          for (let k=1; k<a[i].length && cost<costs[at]; k++) {
+            if (k>=5) {
+              if ((a[i][k]>a[x][k]) !== (b[j][k]>b[y][k])) cost += 4;
+            } else cost += Math.abs(a[i][k]-a[x][k]-b[j][k]+b[y][k]) * (k===1 ? 100 : k===2 ? 7 : 2);
           }
           if (cost < costs[at]) { costs[at]=cost; prev[at]=from; }
         }
@@ -156,7 +163,7 @@ async function openStory(entry, scroll = true) {
     button.setAttribute('aria-current', active ? 'true' : 'false');
   });
   try {
-    const response = await fetch(entry.data + '?v=friends1', {cache: 'no-cache'});
+    const response = await fetch(entry.data + '?v=continuous2', {cache: 'no-cache'});
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
     if (selected !== entry.id) return;
@@ -164,7 +171,12 @@ async function openStory(entry, scroll = true) {
     const sections = story.sections || (continuousPages
       ? story.pages.map(page => ({...page, label: page.number + '쪽'}))
       : [{number: 1, originalParagraphs: story.pages.flatMap(page => page.originalParagraphs), paragraphs: story.pages.flatMap(page => page.paragraphs)}]);
-    const unit = continuousPages ? '쪽' : (entry.unit || '장');
+    if (story.pages && !continuousPages && new URLSearchParams(location.search).has('part')) {
+      const url = new URL(location.href);
+      url.searchParams.delete('part');
+      history.replaceState(null, '', url);
+    }
+    const unit = continuousPages ? '쪽' : '장';
     $('#part-unit').textContent = continuousPages ? '쪽으로 이동' : unit + ' 선택';
     $('#previous-part').textContent = '← 이전 ' + unit;
     $('#next-part').textContent = '다음 ' + unit + ' →';
@@ -255,7 +267,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 async function init() {
   try {
-    const response = await fetch('data/library.json?v=friends1', {cache: 'no-cache'});
+    const response = await fetch('data/library.json?v=continuous2', {cache: 'no-cache'});
     if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
     catalog = (await response.json()).stories;
     renderCatalog();
