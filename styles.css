@@ -86,3 +86,10 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline-color:#bb6383}
   .sidebar-heading,.sidebar-hint{margin-bottom:6px}
   .sidebar-foot{padding-top:6px}
 }
+
+/* The two cells of each passage share a grid row, including on small screens. */
+.story-content .page-block .page-grid{row-gap:0;align-items:stretch}
+.page-grid>div{min-width:0}
+.page-grid>div:nth-child(n+3):nth-last-child(n+3)>div{padding-bottom:1.05em}
+.page-grid .translation-text{overflow-wrap:anywhere}
+.mode-parallel .page-grid>div>div:is(.original-text,.translation-text) p:not(:last-child){margin-bottom:.45em}

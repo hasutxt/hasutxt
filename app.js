@@ -33,6 +33,56 @@ function closeLibrary() {
   $('#mobile-backdrop').hidden = true;
 }
 
+// A translation may combine several paragraphs. Match consecutive groups
+// using relative length, dialogue boundaries, punctuation and scene changes.
+function parallelGroups(ja, ko) {
+  if (ja.length === ko.length) return ja.map((line,i) => [[line], [ko[i]]]);
+  if (!ja.length || !ko.length) return [[ja, ko]];
+  function features(lines) {
+    const sums = [[0,0,0,0,0]];
+    for (const line of lines) {
+      const counts = [line.replace(/\s/g,'').length, +(line === '***'),
+        (line.match(/[「“]/g)||[]).length, (line.match(/[？?]/g)||[]).length,
+        (line.match(/[！!]/g)||[]).length];
+      sums.push(counts.map((n,k) => sums.at(-1)[k] + n));
+    }
+    return sums;
+  }
+  const a = features(ja), b = features(ko);
+  const ratio = b.at(-1)[0] / (a.at(-1)[0] || 1);
+  const width = b.length;
+  const costs = new Float64Array(a.length * width).fill(Infinity);
+  const prev = new Int32Array(costs.length);
+  costs[0] = 0;
+  const limit = Math.max(12, Math.ceil(Math.max(ratio, ja.length / ko.length, ko.length / ja.length)));
+  for (let i=1; i<a.length; i++) {
+    for (let j=1; j<b.length; j++) {
+      const at = i*width+j;
+      const mismatch = /^[「“]/.test(ja[i] || '') !== /^[「“]/.test(ko[j] || '');
+      for (let x=i-1; x>=Math.max(0,i-limit); x--) {
+        for (let y=j-1; y>=Math.max(0,j-(i-x===1 ? limit : 2)); y--) {
+          const from = x*width+y;
+          if (!Number.isFinite(costs[from])) continue;
+          const left = (a[i][0]-a[x][0])*ratio, right = b[j][0]-b[y][0];
+          let cost = costs[from] + (left-right)**2/(left+right+10)
+            + (mismatch ? 4 : 0) + 2.5*(i-x+j-y-2);
+          if (cost >= costs[at]) continue;
+          for (let k=1; k<5; k++) {
+            cost += Math.abs(a[i][k]-a[x][k]-b[j][k]+b[y][k]) * (k===1 ? 100 : k===2 ? 7 : 2);
+          }
+          if (cost < costs[at]) { costs[at]=cost; prev[at]=from; }
+        }
+      }
+    }
+  }
+  const rows = [];
+  for (let end=costs.length-1; end; end=prev[end]) {
+    const start = prev[end];
+    rows.push([ja.slice(Math.floor(start/width),Math.floor(end/width)),ko.slice(start%width,end%width)]);
+  }
+  return rows.reverse();
+}
+
 function createPage(page) {
   const section = document.createElement('section');
   section.className = 'page-block';
@@ -48,36 +98,31 @@ function createPage(page) {
 
   const grid = document.createElement('div');
   grid.className = 'page-grid';
-  const original = document.createElement('div');
-  original.className = 'original-column';
-  const originalLabel = document.createElement('div');
-  originalLabel.className = 'column-caption';
-  originalLabel.innerHTML = '<span class="dot"></span> JAPANESE · 원문';
-  const originalText = document.createElement('div');
-  originalText.className = 'original-text';
-  originalText.lang = 'ja';
-  for (const block of page.originalParagraphs) {
-    const element = document.createElement(block === '***' ? 'hr' : 'p');
-    if (block !== '***') element.textContent = block;
-    originalText.append(element);
+  function addColumn(isOriginal, blocks) {
+    const column = document.createElement('div');
+    column.className = isOriginal ? 'original-column' : 'translated-column';
+    const body = document.createElement('div');
+    if (!blocks) {
+      body.className = 'column-caption';
+      body.innerHTML = '<span class="dot"></span>' + (isOriginal ? ' JAPANESE · 원문' : ' KOREAN · 번역문');
+    } else {
+      body.className = isOriginal ? 'original-text' : 'translation-text';
+      body.lang = isOriginal ? 'ja' : 'ko';
+      for (const block of blocks) {
+        const element = document.createElement(block === '***' ? 'hr' : 'p');
+        if (block !== '***') element.textContent = block;
+        body.append(element);
+      }
+    }
+    column.append(body);
+    grid.append(column);
   }
-  original.append(originalLabel, originalText);
-
-  const translated = document.createElement('div');
-  translated.className = 'translated-column';
-  const translatedLabel = document.createElement('div');
-  translatedLabel.className = 'column-caption';
-  translatedLabel.innerHTML = '<span class="dot"></span> KOREAN · 번역문';
-  const prose = document.createElement('div');
-  prose.className = 'translation-text';
-  prose.lang = 'ko';
-  for (const block of page.paragraphs) {
-    const element = document.createElement(block === '***' ? 'hr' : 'p');
-    if (block !== '***') element.textContent = block;
-    prose.append(element);
+  addColumn(true);
+  addColumn(false);
+  for (const [original, translated] of parallelGroups(page.originalParagraphs, page.paragraphs)) {
+    addColumn(true, original);
+    addColumn(false, translated);
   }
-  translated.append(translatedLabel, prose);
-  grid.append(original, translated);
   section.append(grid);
   return section;
 }
@@ -111,7 +156,7 @@ async function openStory(entry, scroll = true) {
     button.setAttribute('aria-current', active ? 'true' : 'false');
   });
   try {
-    const response = await fetch(entry.data + '?v=shelf6', {cache: 'no-cache'});
+    const response = await fetch(entry.data + '?v=friends1', {cache: 'no-cache'});
     if (!response.ok) throw new Error('작품을 불러오지 못했습니다.');
     const story = await response.json();
     if (selected !== entry.id) return;
@@ -119,8 +164,8 @@ async function openStory(entry, scroll = true) {
     const sections = story.sections || (continuousPages
       ? story.pages.map(page => ({...page, label: page.number + '쪽'}))
       : [{number: 1, originalParagraphs: story.pages.flatMap(page => page.originalParagraphs), paragraphs: story.pages.flatMap(page => page.paragraphs)}]);
-    const unit = continuousPages ? '쪽' : '장';
-    $('#part-unit').textContent = continuousPages ? '쪽으로 이동' : '장 선택';
+    const unit = continuousPages ? '쪽' : (entry.unit || '장');
+    $('#part-unit').textContent = continuousPages ? '쪽으로 이동' : unit + ' 선택';
     $('#previous-part').textContent = '← 이전 ' + unit;
     $('#next-part').textContent = '다음 ' + unit + ' →';
     $('#part-navigation').setAttribute('aria-label', unit + ' 이동');
@@ -210,7 +255,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 async function init() {
   try {
-    const response = await fetch('data/library.json?v=omake1', {cache: 'no-cache'});
+    const response = await fetch('data/library.json?v=friends1', {cache: 'no-cache'});
     if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
     catalog = (await response.json()).stories;
     renderCatalog();
