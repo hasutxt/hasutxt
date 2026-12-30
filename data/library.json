@@ -16,12 +16,12 @@
       ],
       "bonusComics": [
         {
-          "src": "assets/omake/101-1.webp",
+          "src": "assets/omake/101-1.webp?v=c0f26231",
           "width": 1200,
           "height": 1669
         },
         {
-          "src": "assets/omake/101-2.webp",
+          "src": "assets/omake/101-2.webp?v=adb37816",
           "width": 1200,
           "height": 1669
         }
@@ -33,7 +33,7 @@
       "data": "data/starsness.json",
       "bonusComics": [
         {
-          "src": "assets/omake/starsness.webp",
+          "src": "assets/omake/starsness.webp?v=73858018",
           "width": 1200,
           "height": 1697
         }
@@ -45,7 +45,7 @@
       "data": "data/hoshi-ice.json",
       "bonusComics": [
         {
-          "src": "assets/omake/hoshi-ice.webp",
+          "src": "assets/omake/hoshi-ice.webp?v=d085fae9",
           "width": 1200,
           "height": 1697
         }
@@ -57,7 +57,7 @@
       "data": "data/doshaburi.json",
       "bonusComics": [
         {
-          "src": "assets/omake/doshaburi.webp",
+          "src": "assets/omake/doshaburi.webp?v=c91cc100",
           "width": 1200,
           "height": 1669
         }
@@ -69,7 +69,7 @@
       "data": "data/shiawase-no-tabi.json",
       "bonusComics": [
         {
-          "src": "assets/omake/shiawase-no-tabi.webp",
+          "src": "assets/omake/shiawase-no-tabi.webp?v=80c44e7f",
           "width": 1200,
           "height": 1669
         }
@@ -81,7 +81,7 @@
       "data": "data/hana-wo-matoite.json",
       "bonusComics": [
         {
-          "src": "assets/omake/hana-wo-matoite.webp",
+          "src": "assets/omake/hana-wo-matoite.webp?v=c754836c",
           "width": 1200,
           "height": 1697
         }
@@ -93,7 +93,7 @@
       "data": "data/detective-megumi.json",
       "bonusComics": [
         {
-          "src": "assets/omake/detective-megumi.webp",
+          "src": "assets/omake/detective-megumi.webp?v=13a7902f",
           "width": 1200,
           "height": 1669
         }
